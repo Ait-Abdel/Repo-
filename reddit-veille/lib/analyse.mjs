@@ -15,7 +15,7 @@ export function extraire(posts, fils = []) {
   const items = [];
   const scan = (txt, src) => {
     for (const s of phrases(txt)) {
-      if (SIGNAUX.some((re) => re.test(s))) items.push({ phrase: s, payer: PAYER.test(s), ...src });
+      if (PAYER.test(s) || SIGNAUX.some((re) => re.test(s))) items.push({ phrase: s, payer: PAYER.test(s), ...src });
     }
   };
   for (const p of posts) scan(`${p.titre}. ${p.texte}`, { score: p.score, lien: p.lien, sub: p.sub });
