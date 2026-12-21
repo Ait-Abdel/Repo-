@@ -35,3 +35,6 @@ Surtout des créateurs qui cherchent des idées, peu d'acheteurs.
   aversion pour les écrans, apps d'outils nombreuses, gratuites, peu de prix cités. France non vérifiée.
 - Verdict : exploitable, mais pas en abonnement grand public. Meilleurs angles : éditeurs/créateurs (règles interactives
   officielles, test de clarté d'un livret), ou narrateur vendu comme un jeu (achat unique).
+- Validation côté créateurs (21/12/2026) : demande d'avis sur les livrets fréquente (r/tabletopgamedesign, r/BoardgameDesign),
+  mais votes faibles (5 à 22), aucun prix cité, au moins 3 outils concurrents déjà lancés par des développeurs,
+  et rejet net des règles uniquement sur téléphone. Verdict : niche petite et peu solvable.
