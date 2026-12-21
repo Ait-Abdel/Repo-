@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reddit Veille — trouver les problèmes que les gens veulent voir résolus</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header><h1>Reddit Veille</h1><p class="muted">Version téléphone : les requêtes partent de votre navigateur. Cherchez une problématique, lisez les conversations, repérez les besoins exprimés.</p></header>
+<main>
+  <form id="f" class="card">
+    <div class="field grow"><label for="q">Problématique</label><input id="q" required placeholder="ex. trouver un local commercial, comptabilité auto-entrepreneur…"></div>
+    <div class="field"><label for="subs">Subreddits (optionnel)</label><input id="subs" placeholder="vosfinances, france, smallbusiness"></div>
+    <div class="field"><label for="t">Période</label><select id="t"><option value="month">Mois</option><option value="year" selected>Année</option><option value="all">Tout</option></select></div>
+    <div class="field"><label for="sort">Tri</label><select id="sort"><option value="relevance">Pertinence</option><option value="top">Votes</option><option value="comments">Commentaires</option><option value="new">Récents</option></select></div>
+    <label class="check"><input type="checkbox" id="profond" checked> Lire les commentaires des 8 fils les plus actifs</label>
+    <button class="btn">Rechercher</button>
+  </form>
+  <div id="etat" aria-live="polite"></div>
+  <div id="res" class="cols" hidden>
+    <section><h2>Problèmes exprimés <small id="np" class="muted"></small></h2><div class="actions"><button class="btn small" id="csv">Exporter CSV</button><button class="btn small" id="md">Copier en Markdown</button></div><ol id="problemes"></ol>
+      <h2>Mots les plus fréquents</h2><ul id="mots" class="chips"></ul></section>
+    <section><h2>Conversations <small id="nposts" class="muted"></small></h2><ul id="posts"></ul></section>
+  </div>
+  <dialog id="dlg"><div class="dlg-head"><h2 id="dt"></h2><button class="btn small" id="close" aria-label="Fermer">✕</button></div><div id="db"></div></dialog>
+</main>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Implanto — Le bon emplacement pour votre commerce, en 60 secondes</title>
+<meta name="description" content="Score d'implantation commerciale à partir des données publiques : concurrence, pouvoir d'achat, démographie, prix immobiliers, risques naturels et simulation URSSAF.">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="/"><span class="pin" aria-hidden="true"></span>Implanto</a>
+  <nav><a href="#methode">Méthode</a><a href="#tarifs">Tarifs</a><a href="#faq">FAQ</a></nav>
+</header>
+
+<main>
+<section class="hero">
+  <div class="hero-text">
+    <p class="eyebrow">Étude d'implantation commerciale</p>
+    <h1>Avant de signer le bail, vérifiez que le quartier peut faire vivre votre commerce.</h1>
+    <p class="lead">Implanto croise 6 sources publiques officielles (INSEE, Sirene, DVF, Géorisques, URSSAF, IGN) et vous donne un score d'opportunité clair, ville par ville.</p>
+  </div>
+  <form id="form" class="card form" autocomplete="off">
+    <label for="activite">Votre activité</label>
+    <select id="activite" required></select>
+    <label for="ville">Commune ou arrondissement</label>
+    <div class="combo">
+      <input id="ville" type="text" placeholder="ex. Montpellier, Paris 11e…" required aria-autocomplete="list" aria-controls="suggest" aria-expanded="false" role="combobox">
+      <ul id="suggest" role="listbox" hidden></ul>
+    </div>
+    <label for="ca">Chiffre d'affaires visé (€/an)</label>
+    <input id="ca" type="number" min="1000" max="500000" step="1000" value="60000" inputmode="numeric">
+    <button type="submit" class="btn primary">Calculer mon score</button>
+    <p class="muted small">Gratuit, sans inscription.</p>
+  </form>
+</section>
+
+<section id="resultat" hidden aria-live="polite"></section>
+
+<section id="methode" class="band">
+  <h2>Ce que mesure le score</h2>
+  <div class="grid4">
+    <div class="card"><b>40 %</b><h3>Concurrence</h3><p>Nombre d'établissements actifs de votre activité (Sirene) rapporté aux habitants, comparé à la moyenne du département.</p></div>
+    <div class="card"><b>25 %</b><h3>Pouvoir d'achat</h3><p>Niveau de vie médian de la commune (INSEE Filosofi) face au département.</p></div>
+    <div class="card"><b>15 %</b><h3>Démographie</h3><p>Croissance annuelle de la population depuis 2012 (recensement INSEE).</p></div>
+    <div class="card"><b>20 %</b><h3>Risques</h3><p>Risques naturels et technologiques recensés et arrêtés de catastrophe naturelle (Géorisques).</p></div>
+  </div>
+  <p class="muted">Le rapport complet ajoute : prix réels au m² des locaux commerciaux et logements (DVF), liste nominative des concurrents avec adresse et date de création, zone sismique, et simulation des cotisations URSSAF sur votre CA.</p>
+</section>
+
+<section id="tarifs">
+  <h2>Tarifs</h2>
+  <div class="grid3">
+    <div class="card price"><h3>Découverte</h3><p class="amount">0 €</p><ul><li>Score d'opportunité /100</li><li>Verdict et nombre de concurrents</li><li>Revenu médian</li></ul><a class="btn" href="#form">Essayer</a></div>
+    <div class="card price best"><span class="tag">Le plus choisi</span><h3>Rapport complet</h3><p class="amount">29 €<small> / rapport</small></p><ul><li>Détail des 4 critères</li><li>Liste des concurrents</li><li>Prix immobiliers DVF</li><li>Risques et simulation URSSAF</li><li>Export PDF pour votre banquier</li></ul><a class="btn primary" data-pay href="#">Acheter un rapport</a></div>
+    <div class="card price"><h3>Pro</h3><p class="amount">79 €<small> / mois</small></p><ul><li>Rapports illimités</li><li>Pour réseaux de franchise, agents en immobilier commercial, conseillers à la création</li><li>Votre logo sur les PDF</li></ul><a class="btn" data-pay href="#">Passer Pro</a></div>
+  </div>
+</section>
+
+<section id="faq" class="band">
+  <h2>Questions fréquentes</h2>
+  <details><summary>D'où viennent les données ?</summary><p>Exclusivement de sources publiques officielles et ouvertes : INSEE (Melodi), Annuaire des entreprises (Sirene), DVF (DGFiP via data.gouv.fr), Géorisques, API Géo (IGN) et le simulateur Mon-entreprise de l'URSSAF. Elles sont interrogées en direct à chaque rapport.</p></details>
+  <details><summary>Le score remplace-t-il une étude de marché ?</summary><p>Non. C'est un premier filtre objectif pour comparer des villes et préparer votre dossier. Complétez-le par une visite terrain (flux piétons, visibilité, stationnement).</p></details>
+  <details><summary>Comment débloquer mon rapport après achat ?</summary><p>Vous recevez un code d'accès par e-mail. Saisissez-le sous l'aperçu gratuit pour afficher le rapport complet et l'exporter en PDF.</p></details>
+</section>
+</main>
+
+<footer class="muted small">Implanto — données publiques sous Licence Ouverte. Les estimations n'ont pas de valeur contractuelle.</footer>
+<script src="/app.js" type="module"></script>
+</body>
+</html>
