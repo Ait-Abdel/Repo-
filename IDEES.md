@@ -18,3 +18,11 @@ Surtout des créateurs qui cherchent des idées, peu d'acheteurs.
   l'import (10), « un outil ? » (8). Préférence : local, paiement unique, confidentialité.
 - **Solo qui procrastine sur devis/factures/relances** (6 votes). Marché saturé d'outils de facturation.
 - Écarté : facturation des avocats (1 056 votes, pas un produit), burn-out, recherche de premiers clients.
+
+## Lot de validation no-shows (21/12/2026)
+- **États-Unis : confirmé.** r/hairstylist : cliente qui annule 3-4 jours avant (62 votes), nouvelle cliente absente (31),
+  annulations à répétition (24), reports à répétition malgré l'acompte (8), « comment faire baisser les annulations ? » (5).
+  r/personaltraining : listes d'attente (13), annulations tardives (14). r/smallbusiness : créneau perdu faute de prévenance (11).
+- **France : non vérifiable sur Reddit.** r/france, r/AskFrance, r/conseiljuridique = consommateurs, pas de professionnels.
+- Signal secondaire : relance des factures impayées (16 votes, « ne plus être un crédit gratuit »), client qui doit 9 k$ (7).
+- Piste produit : liste d'attente qui remplit automatiquement un créneau annulé + règle d'acompte, branchée sur l'agenda existant.
