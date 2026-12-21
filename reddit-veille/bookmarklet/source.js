@@ -6,6 +6,7 @@
   document.getElementById('rv-root')?.remove();
   const SIG = [/\b(je (cherche|galère|n'arrive pas|ne trouve pas|ne sais pas)|j'en ai marre|ras le bol|c'est (galère|l'enfer|un cauchemar)|y a-t-il (un|une)|existe-t-il|quelqu'un (connaît|a une solution)|comment (faire|vous faites)|aucune solution|trop (cher|compliqué|long)|perte de temps|problème|frustrant|impossible de)\b/i,
     /\b(i (wish|hate|can't|cannot|struggle|need)|is there (a|an|any) (tool|app|way|service)|looking for|pain in the|frustrat\w*|annoying|waste of time|too expensive|nobody (has|offers)|why is it so hard|how do you (guys )?(handle|deal|manage)|any recommendations|would pay)\b/i];
+  const BRUIT = /\b((not|n't|nor) looking for|looking for (some |practical |honest |real |outside )?(advice|feedback|insights?|guidance|help|opinions|perspective|investors|interviews|clients|a (new )?job|another job)|i wish you|good luck|no subscription|not (up for|a) subscription|without (a|any) (monthly )?subscription)\b/i;
   const ASK = /\b(would (you|anyone|people)( actually| really)? (pay|buy|use)|what would you pay|worth paying for|be brutally honest|looking for (honest )?feedback|what (product|website|tool) would you)\b/i;
   const PRICE = /([$€£₹]\s?\d|\d[\d,.]*\s?(€|\$|euros?|dollars?)|\/\s?(mo|month|mois)\b|par mois|a month|lifetime)/i;
   const PAY = /\b(je paierais|prêt à payer|would (happily )?pay|i'd pay|paying for|abonnement|subscription)\b/i;
@@ -62,7 +63,7 @@
   let posts = [];
   const scanAll = (posts, fils) => {
     const pb = [];
-    const scan = (t, score, link, sub) => { for (const s of phrases(t)) { if (ASK.test(s) && /\?\s*$/.test(s)) continue; if (PAY.test(s) || SIG.some((r) => r.test(s))) pb.push({ s, pay: PAY.test(s) || PRICE.test(s), prix: PRICE.test(s), score, link, sub }); } };
+    const scan = (t, score, link, sub) => { for (const s of phrases(t)) { if ((ASK.test(s) && /\?\s*$/.test(s)) || BRUIT.test(s)) continue; if (PAY.test(s) || SIG.some((r) => r.test(s))) pb.push({ s, pay: PAY.test(s) || PRICE.test(s), prix: PRICE.test(s), score, link, sub }); } };
     for (const p of posts) scan(`${p.title}. ${p.selftext}`, p.score, p.permalink, p.subreddit);
     for (const f of fils) for (const c of f.c) scan(c.body, c.score, c.id ? f.p.permalink + c.id + '/' : f.p.permalink, f.p.subreddit);
     pb.sort((a, b) => (b.prix - a.prix) || (b.pay - a.pay) || (b.score - a.score));
@@ -72,12 +73,13 @@
   // Une recherche complète : posts + commentaires des fils les plus actifs + phrases de problème.
   async function run(query, subs, t, nFils = 6) {
     const q = { q: query, t: t || 'year', sort: 'relevance', limit: 50, type: 'link' };
-    const ls = []; for (const s of (subs.length ? subs : [''])) ls.push(await search(s ? `/r/${encodeURIComponent(s)}/search` : '/search', { ...q, ...(s ? { restrict_sr: 1 } : {}) }));
+    const ls = [], absents = []; for (const s of (subs.length ? subs : [''])) { try { ls.push(await search(s ? `/r/${encodeURIComponent(s)}/search` : '/search', { ...q, ...(s ? { restrict_sr: 1 } : {}) })); } catch (e) { if (s && /Reddit 40[34]/.test(e.message)) absents.push(s); else throw e; } }
+    if (!ls.length && absents.length) throw new Error('Subreddit introuvable ou privé : ' + absents.join(', '));
     const seen = new Set(); const ps = ls.flat().filter((p) => p.id && !seen.has(p.id) && seen.add(p.id));
     status?.(`« ${query} » : ${ps.length} conversations, lecture des commentaires…`);
     const top = [...ps].sort((a, b) => b.num_comments - a.num_comments).slice(0, nFils);
     const fils = []; for (const p of top) { try { const th = await thread(p); p.selftext ||= th.selftext; fils.push({ p, c: th.comments }); } catch (e) { if (/rythme/.test(e.message)) break; } }
-    return { posts: ps, pb: scanAll(ps, fils) };
+    return { posts: ps, pb: scanAll(ps, fils), absents };
   }
   const subsOf = (v) => (Array.isArray(v) ? v : String(v || '').split(/[\s,]+/)).map((s) => String(s).replace(/^r\//, '')).filter(Boolean).slice(0, 6);
   $('form').onsubmit = async (e) => {
@@ -102,7 +104,7 @@
     const res = [];
     for (const [i, x] of lot.entries()) {
       status(`Recherche ${i + 1}/${lot.length} : « ${x.q} »…`);
-      try { const r = await run(x.q, subsOf(x.subs), x.t, x.fils ?? 4); res.push({ q: x.q, subs: subsOf(x.subs), conversations: r.posts.length, problemes: r.pb.slice(0, x.max ?? 40).map(ligne) }); }
+      try { const r = await run(x.q, subsOf(x.subs), x.t, x.fils ?? 4); res.push({ q: x.q, subs: subsOf(x.subs), ...(r.absents.length ? { introuvables: r.absents } : {}), conversations: r.posts.length, problemes: r.pb.slice(0, x.max ?? 40).map(ligne) }); }
       catch (err) { res.push({ q: x.q, subs: subsOf(x.subs), erreur: err.message }); if (/rythme/.test(err.message)) break; }
       out.querySelector('#rv-lot').innerHTML = res.map((r) => `<div class="c"><b>${esc(r.q)}</b> <span class="m">${r.subs.map((s) => 'r/' + esc(s)).join(', ')}</span><div class="m">${r.erreur ? esc(r.erreur) : `${r.conversations} conversations · ${r.problemes.length} problèmes`}</div></div>`).join('');
     }
