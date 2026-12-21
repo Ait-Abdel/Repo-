@@ -20,14 +20,22 @@ async function auth() {
   return token;
 }
 
+// Mode public : sans app Reddit, on lit les pages JSON publiques de www.reddit.com.
+// Fonctionne depuis une connexion personnelle (ordinateur, box) ; Reddit le refuse depuis les serveurs.
+export const MODE = process.env.REDDIT_MODE || (process.env.REDDIT_CLIENT_ID ? 'oauth' : 'public');
+
 const cache = new Map();
-async function api(path, params = {}) {
+async function api(path, params = {}, retried = false) {
   const qs = new URLSearchParams({ raw_json: '1', ...params }).toString();
-  const url = `https://oauth.reddit.com${path}?${qs}`;
+  const url = MODE === 'oauth' ? `https://oauth.reddit.com${path}?${qs}` : `https://www.reddit.com${path}.json?${qs}`;
   const hit = cache.get(url);
   if (hit && Date.now() - hit.t < 10 * 60000) return hit.v;
-  const res = await fetch(url, { headers: { authorization: `Bearer ${await auth()}`, 'user-agent': UA }, signal: AbortSignal.timeout(20000) });
-  if (res.status === 401) { token = null; return api(path, params); }
+  const headers = { 'user-agent': UA };
+  if (MODE === 'oauth') headers.authorization = `Bearer ${await auth()}`;
+  const res = await fetch(url, { headers, signal: AbortSignal.timeout(20000) });
+  if (res.status === 401 && MODE === 'oauth' && !retried) { token = null; return api(path, params, true); }
+  if (res.status === 403 && MODE === 'public') throw new Error("Reddit refuse l'accès public depuis ce réseau : lancez l'outil depuis votre ordinateur, ou configurez une app Reddit (mode OAuth)");
+  if (res.status === 429) throw new Error('Reddit limite le nombre de requêtes : patientez une minute');
   if (!res.ok) throw new Error(`Reddit ${res.status} sur ${path}`);
   const v = await res.json();
   cache.set(url, { t: Date.now(), v });

@@ -31,4 +31,4 @@ http.createServer(async (req, res) => {
     if (e.code === 'ENOENT') return json(res, 404, { error: 'introuvable' });
     console.error(e.message); json(res, 502, { error: e.message });
   }
-}).listen(PORT, () => console.log(`Reddit Veille → http://localhost:${PORT}`));
+}).listen(PORT, () => console.log(`Reddit Veille → http://localhost:${PORT} (mode ${R.MODE})`));
