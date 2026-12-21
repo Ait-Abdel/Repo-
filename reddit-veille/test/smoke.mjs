@@ -1,0 +1,12 @@
+import { rechercher, fil, subreddits } from '../lib/reddit.mjs';
+import { extraire, motsCles } from '../lib/analyse.mjs';
+const q = process.argv[2] || 'trouver un local commercial';
+const subs = (await subreddits('entrepreneur france')).slice(0, 3);
+console.log('subreddits:', subs.map((s) => `${s.nom} (${s.abonnes})`).join(', '));
+const posts = await rechercher(q, { t: 'all', limit: 25 });
+console.log(`${posts.length} posts pour « ${q} »`);
+const f = posts.length ? await fil([...posts].sort((a, b) => b.commentaires - a.commentaires)[0].id) : null;
+if (f) console.log(`fil « ${f.titre} » : ${f.fil.length} commentaires`);
+const pb = extraire(posts, f ? [f] : []);
+console.log(`${pb.length} phrases de problème, ex.:`); pb.slice(0, 5).forEach((x) => console.log(' -', x.phrase.slice(0, 140)));
+console.log('mots-clés:', motsCles(posts, 10).map((m) => m.mot).join(', '));
