@@ -27,3 +27,11 @@ Surtout des créateurs qui cherchent des idées, peu d'acheteurs.
 - Signal secondaire : relance des factures impayées (16 votes, « ne plus être un crédit gratuit »), client qui doit 9 k$ (7).
 - Piste produit : liste d'attente qui remplit automatiquement un créneau annulé + règle d'acompte, branchée sur l'agenda existant.
 - **Écartée par l'utilisateur** (21/12/2026).
+
+## Compagnon de jeux de société (narrateur + assistant de règles) — verdict 21/12/2026
+- Douleur réelle et massive : « le seul à apprendre/expliquer les règles » (710 votes), « soirée jeux qui tourne au… » (434),
+  « impossible d'apprendre les règles » (267), livrets illisibles (143), application qui anime Loup-garou/Mafia (80).
+- Freins : méfiance forte envers l'IA pour les règles (fils à 156 et 190 votes, règles anti-IA des subreddits),
+  aversion pour les écrans, apps d'outils nombreuses, gratuites, peu de prix cités. France non vérifiée.
+- Verdict : exploitable, mais pas en abonnement grand public. Meilleurs angles : éditeurs/créateurs (règles interactives
+  officielles, test de clarté d'un livret), ou narrateur vendu comme un jeu (achat unique).
