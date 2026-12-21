@@ -14,10 +14,18 @@
   let useHtml = false;
   let last = 0;
   const pause = (ms) => new Promise((r) => setTimeout(r, ms));
-  const get = async (u, retry = true) => {
-    const wait = last + 1500 - Date.now(); if (wait > 0) await pause(wait); last = Date.now();
+  let gap = 2000;
+  const get = async (u, essai = 0) => {
+    const wait = last + gap - Date.now(); if (wait > 0) await pause(wait); last = Date.now();
     const r = await fetch(u, { credentials: 'include' });
-    if (r.status === 429) { if (retry) { status?.('Reddit demande de ralentir : pause de 30 s…'); await pause(30000); return get(u, false); } throw new Error('Reddit limite le rythme : patientez une minute.'); }
+    if (r.status === 429) {
+      if (essai >= 4) throw new Error('Reddit limite le rythme : patientez quelques minutes.');
+      gap = Math.min(gap * 2, 8000);
+      const ra = parseInt(r.headers.get('retry-after') || '', 10);
+      let s = Math.max(Number.isFinite(ra) ? ra : 0, [30, 60, 120, 180][essai]);
+      while (s > 0) { status?.(`Reddit demande de ralentir : reprise dans ${s} s… (laissez l'écran allumé)`); await pause(1000); s--; }
+      return get(u, essai + 1);
+    }
     if (!r.ok) throw new Error('Reddit ' + r.status); return r;
   };
   let status = null;
@@ -104,8 +112,8 @@
     const res = [];
     for (const [i, x] of lot.entries()) {
       status(`Recherche ${i + 1}/${lot.length} : « ${x.q} »…`);
-      try { const r = await run(x.q, subsOf(x.subs), x.t, x.fils ?? 4); res.push({ q: x.q, subs: subsOf(x.subs), ...(r.absents.length ? { introuvables: r.absents } : {}), conversations: r.posts.length, problemes: r.pb.slice(0, x.max ?? 40).map(ligne) }); }
-      catch (err) { res.push({ q: x.q, subs: subsOf(x.subs), erreur: err.message }); if (/rythme/.test(err.message)) break; }
+      try { const r = await run(x.q, subsOf(x.subs), x.t, x.fils ?? 3); res.push({ q: x.q, subs: subsOf(x.subs), ...(r.absents.length ? { introuvables: r.absents } : {}), conversations: r.posts.length, problemes: r.pb.slice(0, x.max ?? 40).map(ligne) }); }
+      catch (err) { res.push({ q: x.q, subs: subsOf(x.subs), erreur: err.message }); if (/rythme/.test(err.message)) { for (let k = 120; k > 0; k--) { status(`Pause de ${k} s avant la recherche suivante…`); await pause(1000); } } }
       out.querySelector('#rv-lot').innerHTML = res.map((r) => `<div class="c"><b>${esc(r.q)}</b> <span class="m">${r.subs.map((s) => 'r/' + esc(s)).join(', ')}</span><div class="m">${r.erreur ? esc(r.erreur) : `${r.conversations} conversations · ${r.problemes.length} problèmes`}</div></div>`).join('');
     }
     status(`Terminé : ${res.length} recherche(s).`);
