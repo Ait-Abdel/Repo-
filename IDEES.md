@@ -26,3 +26,4 @@ Surtout des créateurs qui cherchent des idées, peu d'acheteurs.
 - **France : non vérifiable sur Reddit.** r/france, r/AskFrance, r/conseiljuridique = consommateurs, pas de professionnels.
 - Signal secondaire : relance des factures impayées (16 votes, « ne plus être un crédit gratuit »), client qui doit 9 k$ (7).
 - Piste produit : liste d'attente qui remplit automatiquement un créneau annulé + règle d'acompte, branchée sur l'agenda existant.
+- **Écartée par l'utilisateur** (21/12/2026).
