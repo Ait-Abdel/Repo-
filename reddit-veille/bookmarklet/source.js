@@ -6,6 +6,8 @@
   document.getElementById('rv-root')?.remove();
   const SIG = [/\b(je (cherche|galère|n'arrive pas|ne trouve pas|ne sais pas)|j'en ai marre|ras le bol|c'est (galère|l'enfer|un cauchemar)|y a-t-il (un|une)|existe-t-il|quelqu'un (connaît|a une solution)|comment (faire|vous faites)|aucune solution|trop (cher|compliqué|long)|perte de temps|problème|frustrant|impossible de)\b/i,
     /\b(i (wish|hate|can't|cannot|struggle|need)|is there (a|an|any) (tool|app|way|service)|looking for|pain in the|frustrat\w*|annoying|waste of time|too expensive|nobody (has|offers)|why is it so hard|how do you (guys )?(handle|deal|manage)|any recommendations|would pay)\b/i];
+  const ASK = /\b(would (you|anyone|people)( actually| really)? (pay|buy|use)|what would you pay|worth paying for|be brutally honest|looking for (honest )?feedback|what (product|website|tool) would you)\b/i;
+  const PRICE = /([$€£₹]\s?\d|\d[\d,.]*\s?(€|\$|euros?|dollars?)|\/\s?(mo|month|mois)\b|par mois|a month|lifetime)/i;
   const PAY = /\b(je paierais|prêt à payer|would (happily )?pay|i'd pay|paying for|abonnement|subscription)\b/i;
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   let useHtml = false;
@@ -37,7 +39,7 @@
     const comments = [...d.querySelectorAll('.commentarea .thing.comment')].map((el) => {
       let depth = 0, x = el.parentElement; while (x && !x.classList.contains('commentarea')) { if (x.classList.contains('child')) depth++; x = x.parentElement; }
       const sc = el.querySelector(':scope > .entry .score.unvoted');
-      return { author: el.getAttribute('data-author') || '?', score: num(sc?.getAttribute('title') ?? txt(sc)), body: txt(el.querySelector(':scope > .entry .usertext-body .md')), d: depth };
+      return { id: (el.getAttribute('data-fullname') || '').replace(/^t1_/, ''), author: el.getAttribute('data-author') || '?', score: num(sc?.getAttribute('title') ?? txt(sc)), body: txt(el.querySelector(':scope > .entry .usertext-body .md')), d: depth };
     }).filter((c) => c.body);
     return { selftext: txt(d.querySelector('#siteTable .thing.link .usertext-body .md')), comments };
   }
@@ -61,16 +63,16 @@
       const top = [...posts].sort((a, b) => b.num_comments - a.num_comments).slice(0, 6);
       const fils = []; for (const p of top) { try { const t = await thread(p); p.selftext ||= t.selftext; fils.push({ p, c: t.comments }); } catch (e) { if (/429/.test(e.message)) break; } }
       const pb = [];
-      const scan = (t, score, link, sub) => { for (const s of phrases(t)) if (PAY.test(s) || SIG.some((r) => r.test(s))) pb.push({ s, pay: PAY.test(s), score, link, sub }); };
+      const scan = (t, score, link, sub) => { for (const s of phrases(t)) { if (ASK.test(s) && /\?\s*$/.test(s)) continue; if (PAY.test(s) || SIG.some((r) => r.test(s))) pb.push({ s, pay: PAY.test(s) || PRICE.test(s), prix: PRICE.test(s), score, link, sub }); } };
       for (const p of posts) scan(`${p.title}. ${p.selftext}`, p.score, p.permalink, p.subreddit);
-      for (const f of fils) for (const c of f.c) scan(c.body, c.score, f.p.permalink + c.id + '/', f.p.subreddit);
-      pb.sort((a, b) => (b.pay - a.pay) || (b.score - a.score));
+      for (const f of fils) for (const c of f.c) scan(c.body, c.score, c.id ? f.p.permalink + c.id + '/' : f.p.permalink, f.p.subreddit);
+      pb.sort((a, b) => (b.prix - a.prix) || (b.pay - a.pay) || (b.score - a.score));
       { const vu = new Set(); pb.splice(0, pb.length, ...pb.filter((x) => { const k = x.s.toLowerCase(); return !vu.has(k) && vu.add(k); })); }
       if (!posts.length) { out.innerHTML = '<p>Aucun résultat. Essayez une autre formulation ou sans subreddit.</p>'; return; }
       out.innerHTML = `<h2>Problèmes exprimés (${pb.length})</h2><button id="rv-cp" style="background:#fff;color:#1a1f2e;border:1px solid #1a1f2e">Copier la liste</button>`
-        + pb.slice(0, 60).map((x) => `<div class="c">${x.pay ? '<span class="p">intention de payer</span> ' : ''}« ${esc(x.s)} »<div class="m"><a href="${esc(x.link)}">r/${esc(x.sub)} · ${x.score} votes</a></div></div>`).join('')
+        + pb.slice(0, 60).map((x) => `<div class="c">${x.prix ? '<span class="p">prix cité</span> ' : x.pay ? '<span class="p">intention de payer</span> ' : ''}« ${esc(x.s)} »<div class="m"><a href="${esc(x.link)}">r/${esc(x.sub)} · ${x.score} votes</a></div></div>`).join('')
         + `<h2>Conversations (${posts.length})</h2>` + posts.map((p, i) => `<div class="c"><button class="t" data-i="${i}">${esc(p.title)}</button><div class="m">r/${esc(p.subreddit)} · ${p.score} votes · ${p.num_comments} commentaires</div><div data-f="${i}"></div></div>`).join('');
-      $('#rv-cp').onclick = () => navigator.clipboard.writeText(pb.map((x) => `- ${x.pay ? '[payer] ' : ''}${x.s} (r/${x.sub}, ${x.score} votes) https://www.reddit.com${x.link}`).join('\n')).then(() => { $('#rv-cp').textContent = 'Copié ✓'; });
+      $('#rv-cp').onclick = () => navigator.clipboard.writeText(pb.map((x) => `- ${x.prix ? '[prix] ' : x.pay ? '[payer] ' : ''}${x.s} (r/${x.sub}, ${x.score} votes) https://www.reddit.com${x.link}`).join('\n')).then(() => { $('#rv-cp').textContent = 'Copié ✓'; });
     } catch (err) { out.innerHTML = `<p style="color:#b91c1c">${esc(err.message)}</p>`; }
   };
   out.onclick = async (e) => {
